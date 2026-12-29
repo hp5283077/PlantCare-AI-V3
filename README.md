@@ -341,11 +341,16 @@ Online deployment is planned.
 
 ## Developer
 
-**Harini Priya**
+
+## Developers
+
+- **Harini Priya**
+- **Rohini**
 
 B.Tech CSE - Artificial Intelligence and Machine Learning
 
 Vels University
+
 
 ## Project Vision
 
