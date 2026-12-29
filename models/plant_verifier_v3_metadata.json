@@ -1,0 +1,22 @@
+{
+    "model_name": "PlantCare AI V3 Plant Verifier",
+    "architecture": "EfficientNetB0",
+    "image_size": [
+        224,
+        224
+    ],
+    "class_names": [
+        "Bell_Pepper",
+        "Non_Leaf",
+        "Other_Plants",
+        "Potato",
+        "Tomato"
+    ],
+    "original_real_world_accuracy": 0.32,
+    "improved_real_world_accuracy": 0.44,
+    "plantdoc_test_accuracy": 0.6944,
+    "non_leaf_recall": 0.4,
+    "real_world_test_samples": 25,
+    "status": "experimental",
+    "manual_confirmation_required": true
+}

@@ -48,3 +48,42 @@ Thumbs.db
 
 # Jupyter cache
 .ipynb_checkpoints/
+# Integration archives
+*.zip
+
+# Additional backup files
+app_before_verifier.py
+
+# Local database
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment and secrets
+.venv/
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local evaluation datasets
+assets/real_world_test/
+assets/plant_verifier_dataset.csv
+assets/verifier_train.csv
+assets/verifier_validation.csv
+
+# Generated reports
+reports/*.pdf
+reports/gradcam_heatmap.jpg
+reports/gradcam_overlay.jpg
+# Unused experimental model
+models/final_corrected_verifier.keras
+
+# Local test images
+assets/extracted_test/
+# Local experimental files
+assets/extracted_test/
+models/final_corrected_verifier.keras

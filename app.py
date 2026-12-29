@@ -1,6 +1,9 @@
 
 from core.prediction_engine import PredictionEngine
 from core.gradcam import GradCAM
+from core.image_validator import ImageValidator
+from core.plant_verifier import PlantVerifier
+import hashlib
 from core.database import (
     initialize_database,
     save_prediction,
@@ -56,6 +59,11 @@ def readable_class(value):
 @st.cache_resource
 def load_engine():
     return PredictionEngine()
+
+
+@st.cache_resource
+def load_verifier():
+    return PlantVerifier()
 
 
 @st.cache_resource
@@ -191,7 +199,36 @@ elif page == "Plant Diagnosis":
             st.subheader("Ready to analyze")
             st.write("Use a clear image of a single leaf in good lighting.")
             st.caption(f"Image size: {image.width} × {image.height} pixels")
-            analyze = st.button("Analyze Plant", width="stretch")
+            image_key = hashlib.sha256(uploaded_file.getvalue()).hexdigest()
+            if st.button("Check plant species", width="stretch"):
+                st.session_state.pop("verifier_result", None)
+                check_path = None
+                try:
+                    with tempfile.NamedTemporaryFile(delete=False, suffix=Path(uploaded_file.name).suffix) as temp:
+                        temp.write(uploaded_file.getvalue())
+                        check_path = temp.name
+                    validation = ImageValidator().validate(check_path)
+                    if not validation["valid"]:
+                        st.error("Image quality validation failed.")
+                        for error in validation["errors"]:
+                            st.warning(error)
+                    else:
+                        with st.spinner("Checking plant species..."):
+                            suggestion, score = load_verifier().predict(check_path)
+                        st.session_state["verifier_result"] = (image_key, suggestion, score)
+                except Exception as error:
+                    st.warning(f"Experimental verifier unavailable: {error}. You may confirm manually.")
+                finally:
+                    if check_path and os.path.exists(check_path):
+                        os.remove(check_path)
+            verification = st.session_state.get("verifier_result")
+            if verification and verification[0] == image_key:
+                st.info(f"Experimental suggestion: {verification[1].replace('_', ' ')} ({verification[2]:.2f}% model score)")
+            st.caption("Experimental verifier: 44% accuracy on 25 real-world test images. Confirm independently.")
+            confirmed_plant = st.selectbox("Confirm actual plant species", ["Select plant", "Bell Pepper", "Potato", "Tomato", "Other plant / non-leaf / unsure"], key="plant_" + image_key)
+            if confirmed_plant == "Other plant / non-leaf / unsure":
+                st.warning("Diagnosis is only available for supported plant leaves.")
+            analyze = st.button("Analyze Plant", width="stretch", disabled=confirmed_plant not in ("Bell Pepper", "Potato", "Tomato"))
 
         if analyze:
 
@@ -216,8 +253,21 @@ elif page == "Plant Diagnosis":
                         temp.write(uploaded_file.getvalue())
                         temp_path = temp.name
 
+                    validator = ImageValidator()
+                    validation = validator.validate(temp_path)
+
+                    if not validation["valid"]:
+                        st.error("Image quality validation failed.")
+                        for error in validation["errors"]:
+                            st.warning(error)
+
+                        st.stop()
+
                     engine = load_engine()
                     result = engine.predict(temp_path)
+                    if result["plant"] != confirmed_plant:
+                        st.warning(f"Disease model predicts {result['plant']}, but you confirmed {confirmed_plant}. Diagnosis withheld. Upload a clearer leaf image.")
+                        st.stop()
 
                     save_prediction(
                         uploaded_file.name,
